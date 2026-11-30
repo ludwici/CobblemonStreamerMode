@@ -29,6 +29,11 @@ import java.util.List;
 public class BattleGUIMixin {
     private static final int PANEL_WIDTH = 196;
     private static final int PANEL_PADDING = 8;
+    @Unique private static final int csm$CONTENT_PADDING = 16;
+    @Unique private static final int csm$TITLE_Y = 16;
+    @Unique private static final int csm$OPTIONS_Y = 38;
+    @Unique private static final int csm$PROGRESS_BOTTOM = 18;
+    @Unique private static final int csm$TIMER_GAP = 5;
     private static final int OPTION_HEIGHT = 14;
     private static final int PROGRESS_HEIGHT = 6;
 
@@ -67,30 +72,25 @@ public class BattleGUIMixin {
 
         csm$renderPanelBackground(graphics, x, y, panelHeight);
 
-        int titleBoxTop = y + PANEL_PADDING;
-        int titleBoxBottom = titleBoxTop + 18;
-        graphics.fill(x + PANEL_PADDING, titleBoxTop, x + PANEL_WIDTH - PANEL_PADDING, titleBoxBottom, 0xCC5B28A9);
-        graphics.drawCenteredString(minecraft.font, snapshot.title(), x + PANEL_WIDTH / 2, titleBoxTop + 5, 0xFFFFFFFF);
+        graphics.drawCenteredString(minecraft.font, snapshot.title(), x + PANEL_WIDTH / 2, y + csm$TITLE_Y, 0xFFFFFFFF);
 
-        int lineY = titleBoxBottom + 8;
+        int lineY = y + csm$OPTIONS_Y;
         for (PollData.OptionView option : snapshot.options()) {
             String prefix = option.winner() ? "> " : "";
             String line = prefix + option.number() + ". " + option.label() + " (" + option.percentage() + "%)";
-            graphics.drawString(minecraft.font, line, x + PANEL_PADDING, lineY, 0xFFFFFFFF, true);
+            graphics.drawString(minecraft.font, line, x + csm$CONTENT_PADDING, lineY, 0xFFFFFFFF, true);
             lineY += OPTION_HEIGHT;
         }
 
         Component timerLine = snapshot.finished()
                 ? Component.translatable("cobblemonstreamermode.poll.action_in", snapshot.secondsRemaining())
                 : Component.translatable("cobblemonstreamermode.poll.voting_ends_in", snapshot.secondsRemaining());
-        int timerBoxTop = lineY + 2;
-        int timerBoxBottom = timerBoxTop + 16;
-        graphics.fill(x + PANEL_PADDING, timerBoxTop, x + PANEL_WIDTH - PANEL_PADDING, timerBoxBottom, 0x80443373);
-        graphics.drawCenteredString(minecraft.font, timerLine, x + PANEL_WIDTH / 2, timerBoxTop + 4, 0xFFEDE6FF);
+        int progressX = x + csm$CONTENT_PADDING;
+        int progressY = y + panelHeight - csm$PROGRESS_BOTTOM - PROGRESS_HEIGHT;
+        int progressWidth = PANEL_WIDTH - csm$CONTENT_PADDING * 2;
+        int timerY = progressY - minecraft.font.lineHeight - csm$TIMER_GAP;
+        graphics.drawCenteredString(minecraft.font, timerLine, x + PANEL_WIDTH / 2, timerY, 0xFFFFFFFF);
 
-        int progressX = x + PANEL_PADDING;
-        int progressY = y + panelHeight - PANEL_PADDING - PROGRESS_HEIGHT;
-        int progressWidth = PANEL_WIDTH - PANEL_PADDING * 2;
         graphics.fill(progressX, progressY, progressX + progressWidth, progressY + PROGRESS_HEIGHT, 0xFF252734);
         graphics.fill(progressX, progressY, progressX + progressWidth, progressY + 1, 0x30FFFFFF);
         int filledWidth = Math.round(progressWidth * snapshot.progress());
