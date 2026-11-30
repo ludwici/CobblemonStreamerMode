@@ -31,13 +31,17 @@ public class BattleGUIMixin {
     private static final int PANEL_PADDING = 8;
     @Unique private static final int csm$CONTENT_PADDING = 16;
     @Unique private static final int csm$TITLE_Y = 16;
-    @Unique private static final int csm$OPTIONS_Y = 38;
+    @Unique private static final int csm$OPTIONS_Y = 32;
     @Unique private static final int csm$PROGRESS_BOTTOM = 18;
     @Unique private static final int csm$TIMER_GAP = 5;
     private static final int OPTION_HEIGHT = 14;
+    @Unique private static final int csm$OPTION_WIDTH = 180;
+    @Unique private static final int csm$OPTION_GAP = 3;
+    @Unique private static final int csm$OPTION_TEXT_PADDING = 12;
     private static final int PROGRESS_HEIGHT = 6;
 
     @Unique private static final ResourceLocation csm$PANEL_BACKGROUND = CobblemonStreamerMode.id("textures/gui/vote/bg.png");
+    @Unique private static final ResourceLocation csm$OPTION_BACKGROUND = CobblemonStreamerMode.id("textures/gui/vote/option.png");
     @Unique private static final int csm$BACKGROUND_HEIGHT = 146;
     @Unique private static final int csm$BACKGROUND_BORDER_HEIGHT = 18;
 
@@ -74,12 +78,11 @@ public class BattleGUIMixin {
 
         graphics.drawCenteredString(minecraft.font, snapshot.title(), x + PANEL_WIDTH / 2, y + csm$TITLE_Y, 0xFFFFFFFF);
 
-        int lineY = y + csm$OPTIONS_Y;
+        int optionX = x + (PANEL_WIDTH - csm$OPTION_WIDTH) / 2;
+        int optionY = y + csm$OPTIONS_Y;
         for (PollData.OptionView option : snapshot.options()) {
-            String prefix = option.winner() ? "> " : "";
-            String line = prefix + option.number() + ". " + option.label() + " (" + option.percentage() + "%)";
-            graphics.drawString(minecraft.font, line, x + csm$CONTENT_PADDING, lineY, 0xFFFFFFFF, true);
-            lineY += OPTION_HEIGHT;
+            csm$renderOption(graphics, minecraft, option, optionX, optionY);
+            optionY += OPTION_HEIGHT + csm$OPTION_GAP;
         }
 
         Component timerLine = snapshot.finished()
@@ -100,6 +103,34 @@ public class BattleGUIMixin {
     }
 
     @Unique
+    private static void csm$renderOption(GuiGraphics graphics, Minecraft minecraft, PollData.OptionView option, int x, int y) {
+        int color = option.color() == PollData.Option.DEFAULT_COLOR ? 0xFFFFFF : option.color();
+        float red = ((color >> 16) & 0xFF) / 255F;
+        float green = ((color >> 8) & 0xFF) / 255F;
+        float blue = (color & 0xFF) / 255F;
+        int textureY = option.winner() ? OPTION_HEIGHT : 0;
+
+        graphics.setColor(red, green, blue, 1F);
+        try {
+            graphics.blit(csm$OPTION_BACKGROUND, x, y, 0F, textureY, csm$OPTION_WIDTH, OPTION_HEIGHT, csm$OPTION_WIDTH, OPTION_HEIGHT * 2);
+        } finally {
+            graphics.setColor(1F, 1F, 1F, 1F);
+        }
+
+        int textY = y + (OPTION_HEIGHT - minecraft.font.lineHeight) / 2;
+        String percentage = option.percentage() + "%";
+        int percentageX = x + csm$OPTION_WIDTH - 6 - minecraft.font.width(percentage);
+        int labelX = x + csm$OPTION_TEXT_PADDING;
+        int labelWidth = percentageX - labelX - 6;
+        String label = option.number() + ". " + option.label();
+        if (minecraft.font.width(label) > labelWidth) {
+            label = minecraft.font.plainSubstrByWidth(label, labelWidth - minecraft.font.width("...")) + "...";
+        }
+        graphics.drawString(minecraft.font, label, labelX, textY, 0xFFFFFFFF, true);
+        graphics.drawString(minecraft.font, percentage, percentageX, textY, 0xFFFFFFFF, true);
+    }
+
+    @Unique
     private static void csm$renderPanelBackground(GuiGraphics graphics, int x, int y, int panelHeight) {
         int border = csm$BACKGROUND_BORDER_HEIGHT;
         int textureMiddleHeight = csm$BACKGROUND_HEIGHT - border * 2;
@@ -112,7 +143,7 @@ public class BattleGUIMixin {
 
     @Unique
     private static int csm$getPanelHeight(PollData.Snapshot snapshot) {
-        return 50 + snapshot.options().size() * OPTION_HEIGHT + 18 + PROGRESS_HEIGHT + PANEL_PADDING * 2;
+        return 62 + snapshot.options().size() * (OPTION_HEIGHT + csm$OPTION_GAP) + PANEL_PADDING * 2;
     }
 
     @Unique
