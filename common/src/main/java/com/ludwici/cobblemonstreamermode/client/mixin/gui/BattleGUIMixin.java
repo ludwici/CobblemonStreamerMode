@@ -36,6 +36,8 @@ public class BattleGUIMixin {
     @Unique private static final int csm$TIMER_GAP = 5;
     private static final int OPTION_HEIGHT = 14;
     @Unique private static final int csm$OPTION_WIDTH = 180;
+    @Unique private static final int csm$OPTION_LEFT = 4;
+    @Unique private static final int csm$WINNER_OPTION_LEFT = 0;
     @Unique private static final int csm$OPTION_GAP = 3;
     @Unique private static final int csm$OPTION_TEXT_PADDING = 12;
     private static final int PROGRESS_HEIGHT = 6;
@@ -78,9 +80,9 @@ public class BattleGUIMixin {
 
         graphics.drawCenteredString(minecraft.font, snapshot.title(), x + PANEL_WIDTH / 2, y + csm$TITLE_Y, 0xFFFFFFFF);
 
-        int optionX = x + (PANEL_WIDTH - csm$OPTION_WIDTH) / 2;
         int optionY = y + csm$OPTIONS_Y;
         for (PollData.OptionView option : snapshot.options()) {
+            int optionX = x + (option.winner() ? csm$WINNER_OPTION_LEFT : csm$OPTION_LEFT);
             csm$renderOption(graphics, minecraft, option, optionX, optionY);
             optionY += OPTION_HEIGHT + csm$OPTION_GAP;
         }
@@ -117,7 +119,7 @@ public class BattleGUIMixin {
             graphics.setColor(1F, 1F, 1F, 1F);
         }
 
-        int textY = y + (OPTION_HEIGHT - minecraft.font.lineHeight) / 2;
+        int textY = y + (OPTION_HEIGHT - minecraft.font.lineHeight + 1) / 2;
         String percentage = option.percentage() + "%";
         int percentageX = x + csm$OPTION_WIDTH - 6 - minecraft.font.width(percentage);
         int labelX = x + csm$OPTION_TEXT_PADDING;
