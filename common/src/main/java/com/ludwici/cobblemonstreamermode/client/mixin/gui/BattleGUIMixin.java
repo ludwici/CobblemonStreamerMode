@@ -5,6 +5,7 @@ import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleActionSelectio
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleMoveSelection;
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleSwitchPokemonSelection;
 import com.cobblemon.mod.common.client.gui.battle.subscreen.BattleTargetSelection;
+import com.ludwici.cobblemonstreamermode.CobblemonStreamerMode;
 import com.ludwici.cobblemonstreamermode.client.BattleManager;
 import com.ludwici.cobblemonstreamermode.client.PollData;
 import com.ludwici.cobblemonstreamermode.client.StreamerModeConfig;
@@ -12,6 +13,7 @@ import com.ludwici.cobblemonstreamermode.client.twitch.TwitchClientManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -29,6 +31,10 @@ public class BattleGUIMixin {
     private static final int PANEL_PADDING = 8;
     private static final int OPTION_HEIGHT = 14;
     private static final int PROGRESS_HEIGHT = 6;
+
+    @Unique private static final ResourceLocation csm$PANEL_BACKGROUND = CobblemonStreamerMode.id("textures/gui/vote/bg.png");
+    @Unique private static final int csm$BACKGROUND_HEIGHT = 146;
+    @Unique private static final int csm$BACKGROUND_BORDER_HEIGHT = 18;
 
     @Unique private boolean csm$positionInitialized;
     @Unique private boolean csm$customPosition;
@@ -59,8 +65,7 @@ public class BattleGUIMixin {
         int x = csm$panelX;
         int y = csm$panelY;
 
-        graphics.fill(x, y, x + PANEL_WIDTH, y + panelHeight, 0xDD0F1018);
-        graphics.fill(x + 1, y + 1, x + PANEL_WIDTH - 1, y + panelHeight - 1, 0xCC1B1D2B);
+        csm$renderPanelBackground(graphics, x, y, panelHeight);
 
         int titleBoxTop = y + PANEL_PADDING;
         int titleBoxBottom = titleBoxTop + 18;
@@ -92,6 +97,17 @@ public class BattleGUIMixin {
         if (filledWidth > 0) {
             graphics.fill(progressX, progressY, progressX + filledWidth, progressY + PROGRESS_HEIGHT, progressColor(snapshot.progress()));
         }
+    }
+
+    @Unique
+    private static void csm$renderPanelBackground(GuiGraphics graphics, int x, int y, int panelHeight) {
+        int border = csm$BACKGROUND_BORDER_HEIGHT;
+        int textureMiddleHeight = csm$BACKGROUND_HEIGHT - border * 2;
+        int panelMiddleHeight = panelHeight - border * 2;
+
+        graphics.blit(csm$PANEL_BACKGROUND, x, y, PANEL_WIDTH, border, 0F, 0F, PANEL_WIDTH, border, PANEL_WIDTH, csm$BACKGROUND_HEIGHT);
+        graphics.blit(csm$PANEL_BACKGROUND, x, y + border, PANEL_WIDTH, panelMiddleHeight, 0F, border, PANEL_WIDTH, textureMiddleHeight, PANEL_WIDTH, csm$BACKGROUND_HEIGHT);
+        graphics.blit(csm$PANEL_BACKGROUND, x, y + panelHeight - border, PANEL_WIDTH, border, 0F, csm$BACKGROUND_HEIGHT - border, PANEL_WIDTH, border, PANEL_WIDTH, csm$BACKGROUND_HEIGHT);
     }
 
     @Unique
